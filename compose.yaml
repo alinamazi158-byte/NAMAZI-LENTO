@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      NAMAZI_PASSWORD: ${NAMAZI_PASSWORD:?Set a strong password}
+      NAMAZI_HTTPS: '1'
+    volumes:
+      - namazi-data:/data
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment:
+      NAMAZI_DOMAIN: ${NAMAZI_DOMAIN:?Set your domain}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  namazi-data:
+  caddy-data:
+  caddy-config:
